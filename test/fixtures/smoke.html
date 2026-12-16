@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="csrf-token" content="smoke-token" />
+    <title>Smoke fixture: Laravel + Livewire storefront</title>
+    <style>
+      *, ::before { --tw-ring-offset-width: 0px; --tw-shadow: 0 0 #0000; }
+    </style>
+    <script src="/js/jquery-3.7.1.min.js"></script>
+    <script>
+      document.cookie = 'XSRF-TOKEN=smoke-cookie-value; path=/';
+      window.Livewire = { start: function () {} };
+      window.Alpine = { version: '3.13.5' };
+    </script>
+  </head>
+  <body class="bg-gray-50 text-slate-900">
+    <div id="root" class="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
+      <h1 class="text-3xl font-bold text-gray-900 md:text-4xl">Fixture</h1>
+      <div wire:id="smoke123" x-data="{ open: false }">
+        <button class="rounded-md bg-emerald-600 px-3 py-2 text-white hover:bg-emerald-500 focus-visible:outline-2">Buy</button>
+      </div>
+      <p class="mt-4 w-[42rem] text-gray-600">Body copy</p>
+    </div>
+    <script>
+      // Only visible from the page's MAIN world, which proves the probe runs there.
+      document.getElementById('root')['__reactContainer$smoke'] = {};
+    </script>
+    <script src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script>
+  </body>
+</html>

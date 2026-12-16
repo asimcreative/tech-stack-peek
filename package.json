@@ -31,10 +31,12 @@
   "scripts": {
     "test": "node --test \"test/**/*.test.js\"",
     "zip": "node scripts/zip.js",
-    "icons": "node scripts/build-icons.js"
+    "icons": "node scripts/build-icons.js",
+    "smoke": "node scripts/smoke.js"
   },
   "devDependencies": {
     "jsdom": "^31.3.0",
+    "playwright": "^1.66.0",
     "sharp": "^0.35.6"
   }
 }
