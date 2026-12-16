@@ -21,3 +21,19 @@ function runProbe(dom) {
 }
 
 module.exports = { makeDom, runProbe };
+
+const { detect } = require('../extension/lib/detect.js');
+
+/**
+ * End-to-end helper: build the page, run the probe in it (MAIN world
+ * stand-in), then run the detector on the document (isolated world stand-in).
+ */
+function scan(html, options = {}) {
+  const dom = makeDom(html, options);
+  const snapshot = runProbe(dom);
+  const results = detect(dom.window.document, snapshot);
+  const byId = Object.fromEntries(results.map((r) => [r.id, r]));
+  return { results, byId, snapshot };
+}
+
+module.exports.scan = scan;
