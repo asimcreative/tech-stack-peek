@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tech Stack Peek</title>
+    <link rel="stylesheet" href="popup.css" />
+    <script src="theme-init.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#results">Skip to results</a>
+    <header class="bar">
+      <img class="logo" src="../icons/icon-48.png" alt="" width="28" height="28" />
+      <div class="title">
+        <h1>Tech Stack Peek</h1>
+        <p id="page-host" class="host">Current tab</p>
+      </div>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="Switch theme" title="Switch theme">
+        <svg class="i-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+      </button>
+      <button id="popout" class="icon-btn" type="button" aria-label="Open results in a new tab" title="Open in a tab">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </header>
+
+    <main id="main">
+      <div id="status" class="status busy" role="status" aria-live="polite">Scanning this page&hellip;</div>
+      <div id="summary" class="summary" hidden></div>
+      <div id="results" class="results" tabindex="-1"></div>
+      <p id="legend" class="legend" hidden>
+        <span class="pill confirmed">Confirmed</span> a signal specific to that technology was found.
+        <span class="pill likely">Likely</span> only indirect or heuristic signals were found.
+      </p>
+    </main>
+
+    <div class="actions">
+      <button id="copy" class="btn primary" type="button" disabled>Copy as text</button>
+      <button id="rescan" class="btn" type="button">Rescan</button>
+    </div>
+
+    <footer class="foot">
+      <span class="ver">v<span id="version"></span></span>
+      <a href="https://www.asimsaleem.dev" target="_blank" rel="noopener noreferrer">Developed by Asim Saleem</a>
+    </footer>
+
+    <script src="../lib/probe.js"></script>
+    <script src="../lib/report.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>
