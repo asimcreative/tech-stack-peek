@@ -394,6 +394,181 @@
     return h;
   });
 
+  // --- Frameworks --------------------------------------------------------
+
+  define('nextjs', 'Next.js', 'framework', function (doc, g, s) {
+    var h = hit();
+    var N = g.next;
+    if (N) {
+      h.setVersion(N.version);
+      if (N.version) h.confirm('window.next.version = ' + N.version);
+      if (N.pagesRouter) h.confirm('window.__NEXT_DATA__ is defined (Pages Router)');
+      if (N.appRouter) h.confirm('self.__next_f flight data (App Router)');
+      if (N.buildId) h.detail('Build id', N.buildId);
+      h.detail('Router', N.appRouter ? 'App Router' : N.pagesRouter ? 'Pages Router' : null);
+    }
+    if (doc.querySelector('script#__NEXT_DATA__')) h.confirm('<script id="__NEXT_DATA__"> in the HTML');
+    var assets = filter(s.scripts.concat(s.styles), function (u) {
+      return /\/_next\/static\//.test(pathOf(u));
+    });
+    if (assets.length) h.confirm(assetEvidence('/_next/static/ asset', assets));
+    return h;
+  });
+
+  define('nuxt', 'Nuxt', 'framework', function (doc, g, s) {
+    var h = hit();
+    var N = g.nuxt;
+    if (N) {
+      h.setVersion(N.version);
+      if (N.nuxtGlobal) h.confirm('window.__NUXT__ is defined');
+      if (N.nuxtInstance) h.confirm('window.$nuxt is defined (Nuxt 2)');
+      if (N.version) h.confirm('Nuxt app reports version ' + N.version);
+    }
+    if (doc.querySelector('script#__NUXT_DATA__')) h.confirm('<script id="__NUXT_DATA__"> payload (Nuxt 3)');
+    var assets = filter(s.scripts.concat(s.styles), function (u) {
+      return /\/_nuxt\//.test(pathOf(u));
+    });
+    if (assets.length) h.confirm(assetEvidence('/_nuxt/ asset', assets));
+    if (doc.getElementById('__nuxt')) h.hint('<div id="__nuxt"> mount element');
+    return h;
+  });
+
+  define('react', 'React', 'framework', function (doc, g, s, ctx) {
+    var h = hit();
+    var R = g.react;
+    if (R) {
+      h.setVersion(R.version);
+      if (R.markers && R.markers.length) h.confirm('React internals on DOM nodes: ' + R.markers.join(', '));
+      if (R.version) h.confirm('window.React.version = ' + R.version);
+    }
+    if (doc.querySelector('[data-reactroot]')) h.confirm('[data-reactroot] attribute (server-rendered React)');
+    if (!h.evidence.length && ctx.found('nextjs')) h.hint('Next.js is built on React');
+    if (!h.evidence.length && doc.getElementById('___gatsby')) h.hint('Gatsby mount element (#___gatsby)');
+    return h;
+  });
+
+  define('vue', 'Vue.js', 'framework', function (doc, g, s, ctx) {
+    var h = hit();
+    var V = g.vue;
+    if (V) {
+      h.setVersion(V.version);
+      if (V.markers && V.markers.length) h.confirm('Vue internals on DOM nodes: ' + V.markers.join(', '));
+      else if (V.version) h.confirm('window.Vue.version = ' + V.version);
+    }
+    if (doc.querySelector('[data-v-app]')) h.confirm('[data-v-app] mount attribute (Vue 3)');
+    if (!h.evidence.length) {
+      // Scoped-style attributes look like data-v-1a2b3c4d.
+      var scoped = null;
+      var all = doc.body ? doc.body.getElementsByTagName('*') : [];
+      for (var i = 0; i < all.length && i < 1500 && !scoped; i++) {
+        var attrs = all[i].attributes;
+        for (var a = 0; a < attrs.length; a++) {
+          if (/^data-v-[0-9a-f]{8}$/.test(attrs[a].name)) {
+            scoped = attrs[a].name;
+            break;
+          }
+        }
+      }
+      if (scoped) h.hint('Vue scoped-style attribute (' + scoped + ')');
+    }
+    if (!h.evidence.length && ctx.found('nuxt')) h.hint('Nuxt is built on Vue');
+    return h;
+  });
+
+  define('angular', 'Angular', 'framework', function (doc, g) {
+    var h = hit();
+    var el = doc.querySelector('[ng-version]');
+    if (el) {
+      var version = el.getAttribute('ng-version');
+      h.setVersion(version);
+      h.confirm('ng-version="' + shorten(version, 20) + '" on <' + el.tagName.toLowerCase() + '>');
+    }
+    if (g.angular && g.angular.testability) h.confirm('getAllAngularTestabilities() is defined');
+    if (g.angular && g.angular.ngDebug) h.confirm('window.ng debug API (development build)');
+    return h;
+  });
+
+  define('angularjs', 'AngularJS (1.x)', 'framework', function (doc, g) {
+    var h = hit();
+    if (g.angularjs) {
+      h.setVersion(g.angularjs.version);
+      h.confirm('window.angular.version' + (g.angularjs.version ? ' = ' + g.angularjs.version : ''));
+    }
+    if (doc.querySelector('.ng-scope, [ng-app], [data-ng-app]')) h.hint('ng-app / ng-scope markup');
+    return h;
+  });
+
+  function inertiaPage(doc) {
+    var candidates = [];
+    var app = doc.querySelector('#app[data-page]');
+    if (app) candidates.push({ raw: app.getAttribute('data-page'), where: '<div id="app" data-page>' });
+    var script = doc.querySelector('script[data-page][type="application/json"]');
+    if (script) candidates.push({ raw: script.textContent, where: '<script data-page type="application/json">' });
+    for (var i = 0; i < candidates.length; i++) {
+      try {
+        var page = JSON.parse(candidates[i].raw);
+        if (page && typeof page === 'object' && typeof page.component === 'string' && 'props' in page) {
+          return { page: page, where: candidates[i].where };
+        }
+      } catch (e) {
+        /* not Inertia JSON */
+      }
+    }
+    return null;
+  }
+
+  define('inertia', 'Inertia.js', 'framework', function (doc) {
+    var h = hit();
+    var found = inertiaPage(doc);
+    if (found) {
+      h.confirm(found.where + ' with an Inertia page object');
+      h.detail('Page component', shorten(found.page.component, 60));
+      if (typeof found.page.version === 'string' && found.page.version) h.detail('Asset version', shorten(found.page.version, 40));
+    }
+    return h;
+  });
+
+  define('livewire', 'Livewire', 'framework', function (doc, g, s) {
+    var h = hit();
+    if (g.livewire) h.confirm('window.Livewire is defined');
+    if (doc.querySelector('[wire\\:id], [wire\\:snapshot]')) h.confirm('wire:id / wire:snapshot component attributes');
+    var assets = filter(s.scripts, function (u) {
+      return /\/livewire(-[0-9a-f]+)?\/livewire(\.min)?(\.esm)?\.js$/.test(pathOf(u));
+    });
+    if (assets.length) h.confirm(assetEvidence('Livewire script', assets));
+    return h;
+  });
+
+  // Laravel itself leaves no reliable client-side fingerprint, so this is
+  // always reported as "likely" and only when signals add up.
+  define(
+    'laravel',
+    'Laravel',
+    'framework',
+    function (doc, g, s, ctx) {
+      var h = hit();
+      var livewire = ctx.found('livewire');
+      var inertia = ctx.found('inertia');
+      var xsrf = s.cookieNames.indexOf('XSRF-TOKEN') !== -1;
+      var session = s.cookieNames.indexOf('laravel_session') !== -1;
+      var railsMeta = !!doc.querySelector('meta[name="csrf-param"]');
+      var csrfMeta = !railsMeta && !!doc.querySelector('meta[name="csrf-token"]');
+      var weak = 0;
+      if (xsrf) weak++;
+      if (csrfMeta) weak++;
+      if (inertia) weak++;
+      if (livewire || session || weak >= 2) {
+        if (livewire) h.hint('Livewire is a Laravel package');
+        if (session) h.hint('laravel_session cookie is readable');
+        if (inertia) h.hint('Inertia.js (commonly paired with Laravel)');
+        if (xsrf) h.hint('XSRF-TOKEN cookie (Laravel sets this by default)');
+        if (csrfMeta) h.hint('<meta name="csrf-token"> (Laravel layout convention)');
+      }
+      return h;
+    },
+    { maxConfidence: 'likely' }
+  );
+
   // ---------------------------------------------------------------------
   // Runner
   // ---------------------------------------------------------------------
