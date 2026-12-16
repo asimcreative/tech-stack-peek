@@ -208,7 +208,7 @@
     var msg = String((err && err.message) || err || '');
     if (/Cannot access contents of url|Missing host permission|Cannot access a chrome|cannot be scripted|extensions gallery/i.test(msg)) {
       return isPopout
-        ? 'Access to that tab has ended (it was reloaded or navigated). Open the page and click the toolbar button again.'
+        ? 'That tab cannot be scanned. Either it is a page browsers protect from extensions, or access ended because the tab was reloaded or navigated. Open the page and click the toolbar button again.'
         : 'This page cannot be scanned. Browsers block extensions on some pages, such as settings, the extension store and local files.';
     }
     if (/No tab with id|tab was closed/i.test(msg)) return 'That tab is no longer open.';
