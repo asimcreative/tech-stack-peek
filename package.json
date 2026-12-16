@@ -30,6 +30,7 @@
   },
   "scripts": {
     "test": "node --test \"test/**/*.test.js\"",
+    "zip": "node scripts/zip.js",
     "icons": "node scripts/build-icons.js"
   },
   "devDependencies": {
