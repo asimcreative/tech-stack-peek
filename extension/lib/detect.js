@@ -569,6 +569,271 @@
     { maxConfidence: 'likely' }
   );
 
+  // --- JS libraries -------------------------------------------------------
+
+  define('jquery', 'jQuery', 'library', function (doc, g, s) {
+    var h = hit();
+    if (g.jquery) {
+      h.setVersion(g.jquery.version);
+      h.confirm('jQuery.fn.jquery = ' + g.jquery.version);
+    }
+    var files = filter(s.scripts, function (u) {
+      return /^jquery(-\d+\.\d+(\.\d+)?)?(\.slim)?(\.min)?\.js$/i.test(fileName(u));
+    });
+    if (files.length) {
+      h.confirm(assetEvidence('jQuery script', files));
+      var fromUrl = versionFromUrl(files[0], 'jquery');
+      if (!fromUrl) {
+        // WordPress loads core jQuery as jquery.min.js?ver=3.7.1
+        var parsed = toUrl(files[0]);
+        var ver = parsed && parsed.searchParams.get('ver');
+        if (ver && /^\d+\.\d+(\.\d+)?$/.test(ver)) fromUrl = ver;
+      }
+      h.setVersion(fromUrl);
+    }
+    return h;
+  });
+
+  define('alpine', 'Alpine.js', 'library', function (doc, g, s) {
+    var h = hit();
+    if (g.alpine) {
+      h.setVersion(g.alpine.version);
+      h.confirm('window.Alpine' + (g.alpine.version ? '.version = ' + g.alpine.version : ' is defined'));
+    }
+    var files = filter(s.scripts, function (u) {
+      return /alpinejs|\/alpine(\.min)?\.js$/i.test(pathOf(u));
+    });
+    if (files.length) {
+      h.confirm(assetEvidence('Alpine.js script', files));
+      h.setVersion(versionFromUrl(files[0], 'alpinejs'));
+    }
+    if (!h.evidence.length && doc.querySelector('[x-data]')) h.hint('x-data attributes in the markup');
+    return h;
+  });
+
+  define('bootstrap', 'Bootstrap', 'library', function (doc, g, s) {
+    var h = hit();
+    if (g.bootstrapVersion) {
+      h.setVersion(g.bootstrapVersion);
+      h.confirm('Bootstrap JS plugin VERSION = ' + g.bootstrapVersion);
+    }
+    var files = filter(s.scripts.concat(s.styles), function (u) {
+      return /^bootstrap(\.bundle)?(\.min)?\.(js|css)$/i.test(fileName(u));
+    });
+    if (files.length) {
+      h.confirm(assetEvidence('Bootstrap file', files));
+      for (var i = 0; i < files.length; i++) h.setVersion(versionFromUrl(files[i], 'bootstrap'));
+    }
+    if (!h.evidence.length) {
+      var patterns = [
+        /^col-(sm|md|lg|xl|xxl)-\d{1,2}$/,
+        /^btn-(primary|secondary|success|danger|warning|info|light|dark|outline-[a-z]+)$/,
+        /^navbar-expand(-[a-z]+)?$/,
+        /^form-control$/,
+        /^dropdown-menu$/,
+        /^modal-dialog$/,
+        /^card-body$/,
+        /^list-group-item$/
+      ];
+      var matched = [];
+      for (var p = 0; p < patterns.length; p++) {
+        var c = countClasses(s, patterns[p], 1);
+        if (c.count) matched.push(c.examples[0]);
+      }
+      if (matched.length >= 3) h.hint('Bootstrap class names: ' + matched.slice(0, 5).join(', '));
+    }
+    return h;
+  });
+
+  // Compiled Tailwind leaves no runtime, so outside the Play CDN this is a
+  // class-name heuristic and is always reported as "likely".
+  define('tailwind', 'Tailwind CSS', 'library', function (doc, g, s) {
+    var h = hit();
+    var play = filter(s.scripts, function (u) {
+      return onHost(u, 'cdn.tailwindcss.com');
+    });
+    if (play.length) h.confirm(assetEvidence('Tailwind Play CDN script', play));
+
+    var colors =
+      '(slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)';
+    var scale = countClasses(
+      s,
+      new RegExp('^(?:[a-z0-9-]+:)*(text|bg|border|ring|from|to|via|fill|stroke|divide|placeholder)-' + colors + '-(50|[1-9]00|950)(\\/\\d+)?$')
+    );
+    var variants = countClasses(
+      s,
+      /^(sm|md|lg|xl|2xl|hover|focus|focus-visible|active|disabled|dark|group-hover|peer-[a-z-]+):[a-z-]+[a-z0-9-./[\]#%]*$/
+    );
+    var arbitrary = countClasses(s, /^(?:[a-z0-9-]+:)*[a-z]+(-[a-z]+)*-\[[^\]\s]+\]$/);
+    var spacing = countClasses(s, /^-?(p|px|py|pt|pb|pl|pr|m|mx|my|mt|mb|ml|mr|gap|space-x|space-y)-(\d+(\.5)?|px)$/);
+    var cssVars = /--tw-[a-z-]+\s*:/.test(s.styleText);
+
+    var score = 0;
+    if (scale.count >= 3) score++;
+    if (variants.count >= 3) score++;
+    if (arbitrary.count >= 1) score++;
+    if (spacing.count >= 5) score++;
+    if (cssVars) score += 2;
+
+    if (score >= 2) {
+      if (cssVars) h.hint('Inline CSS defines --tw-* custom properties');
+      if (variants.count >= 3) h.hint(variants.count + ' variant-prefixed utility classes, e.g. ' + variants.examples.join(' '));
+      if (scale.count >= 3) h.hint(scale.count + ' palette utility classes, e.g. ' + scale.examples.join(' '));
+      if (arbitrary.count) h.hint('Arbitrary-value classes, e.g. ' + arbitrary.examples.join(' '));
+      if (spacing.count >= 5) h.hint(spacing.count + ' spacing utility classes, e.g. ' + spacing.examples.join(' '));
+    }
+    return h;
+  });
+
+  define('stripe', 'Stripe.js', 'library', function (doc, g, s) {
+    var h = hit();
+    var files = filter(s.scripts, function (u) {
+      return onHost(u, 'js.stripe.com');
+    });
+    if (files.length) h.confirm(assetEvidence('Stripe.js loaded from js.stripe.com', files));
+    if (g.stripe && files.length) h.confirm('window.Stripe is defined');
+    else if (g.stripe) h.hint('window.Stripe is defined');
+    return h;
+  });
+
+  // --- Analytics & marketing ---------------------------------------------
+
+  function idsFrom(list, re) {
+    var ids = [];
+    list.forEach(function (u) {
+      var m = String(u).match(re);
+      if (m && ids.indexOf(m[1]) === -1) ids.push(m[1]);
+    });
+    return ids;
+  }
+
+  define('gtm', 'Google Tag Manager', 'analytics', function (doc, g, s) {
+    var h = hit();
+    var gtmScripts = filter(s.scripts, function (u) {
+      return onHost(u, 'googletagmanager.com') && /\/gtm\.js$/.test(pathOf(u));
+    });
+    var frames = [];
+    var iframes = doc.querySelectorAll('iframe[src*="googletagmanager.com/ns.html"]');
+    for (var i = 0; i < iframes.length; i++) frames.push(iframes[i].getAttribute('src'));
+    var ids = idsFrom(gtmScripts.concat(frames), /[?&]id=(GTM-[A-Z0-9]+)/);
+    (g.gtmContainers || []).forEach(function (id) {
+      if (ids.indexOf(id) === -1) ids.push(id);
+    });
+    if (gtmScripts.length) h.confirm(assetEvidence('gtm.js script', gtmScripts));
+    if (frames.length) h.confirm('GTM <noscript> iframe');
+    if (g.gtmContainers && g.gtmContainers.length) h.confirm('window.google_tag_manager has container ' + g.gtmContainers.join(', '));
+    if (ids.length) h.detail('Container', ids.join(', '));
+    return h;
+  });
+
+  define('google-analytics', 'Google Analytics', 'analytics', function (doc, g, s) {
+    var h = hit();
+    var gtagScripts = filter(s.scripts, function (u) {
+      return onHost(u, 'googletagmanager.com') && /\/gtag\/js$/.test(pathOf(u)) && /[?&]id=(G|UA)-/.test(u);
+    });
+    var ua = filter(s.scripts, function (u) {
+      return onHost(u, 'google-analytics.com') && /\/(analytics|ga)\.js$/.test(pathOf(u));
+    });
+    var ids = idsFrom(gtagScripts, /[?&]id=((?:G|UA)-[A-Z0-9-]+)/);
+    (g.gaIds || []).forEach(function (id) {
+      if (ids.indexOf(id) === -1) ids.push(id);
+    });
+    if (gtagScripts.length) h.confirm(assetEvidence('gtag.js script', gtagScripts));
+    if (ua.length) h.confirm(assetEvidence('analytics.js (Universal Analytics, legacy)', ua));
+    if (g.gaIds && g.gaIds.length) h.confirm('Google tag registered for ' + g.gaIds.join(', '));
+    if (g.universalAnalytics) h.confirm('window.ga tracker API (analytics.js)');
+    if (g.gtag && !h.evidence.length) h.hint('window.gtag() is defined (may be a GTM template stub)');
+    if (ids.length) h.detail('Measurement id', ids.join(', '));
+    return h;
+  });
+
+  define('meta-pixel', 'Meta Pixel', 'analytics', function (doc, g, s) {
+    var h = hit();
+    var files = filter(s.scripts, function (u) {
+      return onHost(u, 'connect.facebook.net') && /\/fbevents\.js$/.test(pathOf(u));
+    });
+    if (files.length) h.confirm(assetEvidence('fbevents.js script', files));
+    if (g.fbq) {
+      h.confirm('window.fbq() is defined' + (g.fbq.version ? ' (v' + g.fbq.version + ')' : ''));
+    }
+    var pixels = [];
+    var imgs = doc.querySelectorAll('noscript');
+    for (var i = 0; i < imgs.length; i++) {
+      var m = (imgs[i].textContent || '').match(/facebook\.com\/tr\?id=(\d{6,20})/);
+      if (m && pixels.indexOf(m[1]) === -1) pixels.push(m[1]);
+    }
+    var re = /fbq\(\s*['"]init['"]\s*,\s*['"](\d{6,20})['"]/g;
+    var match;
+    while ((match = re.exec(s.inline)) && pixels.length < 5) {
+      if (pixels.indexOf(match[1]) === -1) pixels.push(match[1]);
+    }
+    if (pixels.length && !h.evidence.length) h.hint('Pixel snippet in the HTML');
+    if (pixels.length) h.detail('Pixel id', pixels.join(', '));
+    return h;
+  });
+
+  define('hotjar', 'Hotjar', 'analytics', function (doc, g, s) {
+    var h = hit();
+    var files = filter(s.scripts, function (u) {
+      return onHost(u, 'static.hotjar.com') || onHost(u, 'script.hotjar.com');
+    });
+    if (files.length) h.confirm(assetEvidence('Hotjar script', files));
+    if (g.hotjar) h.confirm('window.hj() is defined');
+    var id = g.hotjar && g.hotjar.id;
+    if (!id && files.length) {
+      var m = files[0].match(/hotjar-(\d+)\.js/);
+      if (m) id = m[1];
+    }
+    h.detail('Site id', id);
+    return h;
+  });
+
+  define('clarity', 'Microsoft Clarity', 'analytics', function (doc, g, s) {
+    var h = hit();
+    var files = filter(s.scripts, function (u) {
+      return onHost(u, 'clarity.ms') && /^\/tag\//.test(pathOf(u));
+    });
+    if (files.length) {
+      h.confirm(assetEvidence('Clarity tag script', files));
+      var m = pathOf(files[0]).match(/^\/tag\/([a-z0-9]+)/i);
+      if (m) h.detail('Project id', m[1]);
+    }
+    if (g.clarity) (files.length ? h.confirm : h.hint).call(h, 'window.clarity() is defined');
+    return h;
+  });
+
+  // --- Hosting / CDN hints -----------------------------------------------
+
+  // Cloudflare reserves the /cdn-cgi/ path on proxied zones and injects its
+  // own scripts there (email obfuscation, Rocket Loader, challenges, Zaraz).
+  define('cloudflare', 'Cloudflare', 'hosting', function (doc, g, s) {
+    var h = hit();
+    var cdnCgi = filter(s.scripts, function (u) {
+      return /^\/cdn-cgi\//.test(pathOf(u));
+    });
+    var local = filter(cdnCgi, function (u) {
+      return isSameOrigin(u, s);
+    });
+    if (local.length) h.confirm(assetEvidence('Same-origin /cdn-cgi/ script', local));
+    else if (cdnCgi.length) h.hint(assetEvidence('/cdn-cgi/ script on another host', cdnCgi));
+    if (/\/cdn-cgi\/challenge-platform\//.test(s.inline)) h.confirm('Inline script references /cdn-cgi/challenge-platform/');
+    if (doc.querySelector('a[href*="/cdn-cgi/l/email-protection"]')) h.confirm('Cloudflare email-protection links');
+    var beacon = filter(s.scripts, function (u) {
+      return onHost(u, 'static.cloudflareinsights.com');
+    });
+    if (beacon.length) h.hint('Cloudflare Web Analytics beacon (works on any host)');
+    return h;
+  });
+
+  define('vercel', 'Vercel', 'hosting', function (doc, g, s) {
+    var h = hit();
+    var files = filter(s.scripts, function (u) {
+      return isSameOrigin(u, s) && /^\/_vercel\/(insights|speed-insights)\//.test(pathOf(u));
+    });
+    if (files.length) h.hint(assetEvidence('Vercel Analytics / Speed Insights script path', files));
+    return h;
+  }, { maxConfidence: 'likely' });
+
   // ---------------------------------------------------------------------
   // Runner
   // ---------------------------------------------------------------------
