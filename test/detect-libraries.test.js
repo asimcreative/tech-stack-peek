@@ -89,6 +89,12 @@ test('Tailwind: a few generic class names are not enough', () => {
   assert.equal(scan(html).byId.tailwind, undefined);
 });
 
+test('Tailwind: Bootstrap-style spacing and breakpoint prefixes are not Tailwind', () => {
+  const html = `<body><div class="xl:container lg:flex-nowrap md:d-flex lg:navbar-expand 2xl:container">
+    <div class="p-2 m-1 gap-2 p-0 px-3 py-2 mt-3 mb-4"><a class="btn btn-primary">Go</a></div></div></body>`;
+  assert.equal(scan(html).byId.tailwind, undefined);
+});
+
 test('Stripe.js: script from js.stripe.com', () => {
   const { byId } = scan('<head><script src="https://js.stripe.com/v3/"></script></head>', {
     setup: 'window.Stripe = function () {};'

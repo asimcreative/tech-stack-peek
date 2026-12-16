@@ -666,8 +666,12 @@
     if (arbitrary.count >= 1) score++;
     if (spacing.count >= 5) score++;
     if (cssVars) score += 2;
+    // Spacing names (p-2, gap-3) and breakpoint prefixes (md:) also exist in
+    // Bootstrap and other utility kits, so at least one Tailwind-specific
+    // signal is required: its colour palette, arbitrary values or --tw-* vars.
+    var specific = scale.count >= 3 || arbitrary.count >= 1 || cssVars;
 
-    if (score >= 2) {
+    if (score >= 2 && specific) {
       if (cssVars) h.hint('Inline CSS defines --tw-* custom properties');
       if (variants.count >= 3) h.hint(variants.count + ' variant-prefixed utility classes, e.g. ' + variants.examples.join(' '));
       if (scale.count >= 3) h.hint(scale.count + ' palette utility classes, e.g. ' + scale.examples.join(' '));
