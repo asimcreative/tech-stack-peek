@@ -14,14 +14,6 @@
 (function (root) {
   'use strict';
 
-  var CATEGORIES = [
-    { id: 'cms', label: 'CMS / E-commerce' },
-    { id: 'framework', label: 'Frameworks' },
-    { id: 'library', label: 'JS libraries' },
-    { id: 'analytics', label: 'Analytics & marketing' },
-    { id: 'hosting', label: 'Hosting / CDN hints' }
-  ];
-
   var MAX_EVIDENCE = 6;
 
   // ---------------------------------------------------------------------
@@ -889,7 +881,6 @@
   }
 
   var api = {
-    CATEGORIES: CATEGORIES,
     detect: detect,
     collectSignals: collectSignals,
     detectorIds: function () {
