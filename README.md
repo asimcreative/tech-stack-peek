@@ -2,6 +2,7 @@
 
 See which platforms, frameworks, libraries and analytics tools a website uses, in one click, without sending anything anywhere.
 
+[![CI](https://github.com/asimcreative/tech-stack-peek/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/tech-stack-peek/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Manifest V3](https://img.shields.io/badge/manifest-v3-00a67d.svg)](extension/manifest.json)
 [![Permissions: activeTab + scripting](https://img.shields.io/badge/permissions-activeTab%20%2B%20scripting-00dca0.svg)](#permissions)
@@ -120,7 +121,7 @@ The source is in [`extension/lib/probe.js`](extension/lib/probe.js), [`extension
 
 ## Development
 
-Requirements: Node 20 or newer.
+Requirements: Node 22 or newer.
 
 ```bash
 npm install
