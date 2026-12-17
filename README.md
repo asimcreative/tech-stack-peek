@@ -2,10 +2,7 @@
 
 See which platforms, frameworks, libraries and analytics tools a website uses, in one click, without sending anything anywhere.
 
-[![CI](https://github.com/asimcreative/tech-stack-peek/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/tech-stack-peek/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Manifest V3](https://img.shields.io/badge/manifest-v3-00a67d.svg)](extension/manifest.json)
-[![Permissions: activeTab + scripting](https://img.shields.io/badge/permissions-activeTab%20%2B%20scripting-00dca0.svg)](#permissions)
+[![CI](https://github.com/asimcreative/tech-stack-peek/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/tech-stack-peek/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![Manifest V3](https://img.shields.io/badge/manifest-v3-00a67d.svg)](extension/manifest.json) [![Permissions: activeTab + scripting](https://img.shields.io/badge/permissions-activeTab%20%2B%20scripting-00dca0.svg)](#permissions)
 
 Tech Stack Peek is a Chrome extension (also works in Edge and Brave) for developers, agencies and curious clients. Click the toolbar button on any site and it tells you whether the site runs on Shopify or WordPress, whether it is a Next.js or Livewire app, which version of jQuery it ships, and which trackers it loads. Every finding shows the evidence behind it, and each one is marked as **confirmed** or **likely** so you know how much to trust it.
 
