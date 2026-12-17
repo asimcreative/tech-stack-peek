@@ -1,11 +1,16 @@
-# Tech Stack Peek
+# Tech Stack Peek: Chrome extension to see what a website is built with
 
-See which platforms, frameworks, libraries and analytics tools a website uses, in one click, without sending anything anywhere.
+Tech Stack Peek is a free, open-source Chrome extension for developers, agencies and curious clients that shows which platforms, frameworks, libraries and analytics tools a website uses, in one click, without sending anything anywhere. Built by [Muhammad Asim Saleem](https://www.asimsaleem.dev).
 
-[![CI](https://github.com/asimcreative/tech-stack-peek/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/tech-stack-peek/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Manifest V3](https://img.shields.io/badge/manifest-v3-00a67d.svg)](extension/manifest.json)
-[![Permissions: activeTab + scripting](https://img.shields.io/badge/permissions-activeTab%20%2B%20scripting-00dca0.svg)](#permissions)
+**Install:** `git clone https://github.com/asimcreative/tech-stack-peek.git`, then load the `extension` folder unpacked ([steps below](#install)). It is not on the Chrome Web Store yet.
+
+[![CI](https://github.com/asimcreative/tech-stack-peek/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/tech-stack-peek/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![Manifest V3](https://img.shields.io/badge/manifest-v3-00a67d.svg)](extension/manifest.json) [![Permissions: activeTab + scripting](https://img.shields.io/badge/permissions-activeTab%20%2B%20scripting-00dca0.svg)](#permissions)
+
+| Popup, light theme | Popup, dark theme |
+| --- | --- |
+| ![Tech Stack Peek popup in light theme listing Livewire, React, Laravel, Alpine.js, jQuery, Tailwind CSS and Cloudflare with confirmed or likely labels and the evidence for Livewire expanded](docs/popup-light.png) | ![Tech Stack Peek popup in dark theme](docs/popup-dark.png) |
+
+The screenshots show the real popup after scanning the test page used by the smoke test.
 
 Tech Stack Peek is a Chrome extension (also works in Edge and Brave) for developers, agencies and curious clients. Click the toolbar button on any site and it tells you whether the site runs on Shopify or WordPress, whether it is a Next.js or Livewire app, which version of jQuery it ships, and which trackers it loads. Every finding shows the evidence behind it, and each one is marked as **confirmed** or **likely** so you know how much to trust it.
 
@@ -23,6 +28,7 @@ Tech Stack Peek is a Chrome extension (also works in Edge and Brave) for develop
 - [Privacy](#privacy)
 - [How detection works](#how-detection-works)
 - [Limitations](#limitations)
+- [FAQ](#faq)
 - [Development](#development)
 - [Packaging](#packaging)
 - [Roadmap](#roadmap)
@@ -118,6 +124,32 @@ The source is in [`extension/lib/probe.js`](extension/lib/probe.js), [`extension
 - **Single frame.** Only the top-level page is scanned, not iframes.
 - **Point in time.** Scripts loaded later (after consent banners, for example) appear when you press **Rescan**.
 - **Spoofable.** A site can fake any client-side signal. Treat findings as strong hints, which is why the evidence is always shown.
+
+## FAQ
+
+### How can I find out what a website is built with?
+
+Open the site, click the Tech Stack Peek toolbar button, and the popup lists the CMS, frameworks, JavaScript libraries, analytics tools and CDN hints it found, each with its evidence and a confirmed or likely label.
+
+### What data does the extension read, and does it send anything?
+
+It reads the current tab's HTML, script and stylesheet URLs, a few page globals and readable cookie names (never cookie values), only when you click the toolbar button. It makes no network requests, has no analytics and stores nothing except your light or dark theme choice.
+
+### How do I install it from GitHub?
+
+It is not on the Chrome Web Store yet. Clone or download this repository, open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and choose the `extension` folder. Full steps are in [Install](#install).
+
+### Is there a keyboard shortcut?
+
+No shortcut is set by default. You can assign one to open the popup at `chrome://extensions/shortcuts` (Edge: `edge://extensions/shortcuts`).
+
+### Which browsers are supported?
+
+Google Chrome, Microsoft Edge, Brave and other Chromium browsers, version 102 or newer (Manifest V3). Firefox and Safari are not supported.
+
+### Can it detect the server, PHP version or hosting provider?
+
+Mostly no. Extensions using `activeTab` cannot read HTTP response headers, so server software and PHP versions are not detected. Only Cloudflare and Vercel are reported, from script paths the page itself loads.
 
 ## Development
 
