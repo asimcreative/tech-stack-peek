@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Tailwind CSS is confirmed when the page loads the Tailwind CSS 4 browser build (`@tailwindcss/browser` from jsDelivr, unpkg or the same path self-hosted), which replaced the `cdn.tailwindcss.com` Play CDN in version 4. A pinned version such as `@tailwindcss/browser@4.1.11` is shown.
+
 ## [1.0.0] - 2026-12-16
 
 ### Added

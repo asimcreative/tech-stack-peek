@@ -66,6 +66,16 @@ test('Tailwind: Play CDN is confirmed', () => {
   assert.equal(scan('<head><script src="https://cdn.tailwindcss.com"></script></head>').byId.tailwind.confidence, 'confirmed');
 });
 
+test('Tailwind: the v4 @tailwindcss/browser build is confirmed, with a version when the URL pins one', () => {
+  const major = scan('<head><script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script></head>').byId.tailwind;
+  assert.equal(major.confidence, 'confirmed');
+  assert.equal(major.version, undefined, 'a bare major tag is not reported as a version');
+  const pinned = scan('<head><script src="https://unpkg.com/@tailwindcss/browser@4.1.11/dist/index.global.js"></script></head>').byId.tailwind;
+  assert.equal(pinned.confidence, 'confirmed');
+  assert.equal(pinned.version, '4.1.11');
+  assert.equal(scan('<head><script src="https://cdn.jsdelivr.net/npm/@tailwindcss/typography@0.5.16"></script></head>').byId.tailwind, undefined);
+});
+
 test('Tailwind: utility-heavy markup is likely', () => {
   const html = `<body class="bg-gray-50 text-slate-900">
     <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
