@@ -645,6 +645,16 @@
       return onHost(u, 'cdn.tailwindcss.com');
     });
     if (play.length) h.confirm(assetEvidence('Tailwind Play CDN script', play));
+    // Tailwind CSS 4 replaced the Play CDN with the @tailwindcss/browser package
+    // (jsDelivr, unpkg or a self-hosted copy of the same path).
+    var browserBuild = filter(s.scripts, function (u) {
+      return /\/@tailwindcss\/browser(@[^/]+)?(\/|$)/.test(pathOf(u));
+    });
+    if (browserBuild.length) {
+      h.confirm(assetEvidence('Tailwind CSS 4 browser build', browserBuild));
+      var v4 = pathOf(browserBuild[0]).match(/\/@tailwindcss\/browser@(\d+\.\d+(?:\.\d+)?)/);
+      if (v4) h.setVersion(v4[1]);
+    }
 
     var colors =
       '(slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)';
