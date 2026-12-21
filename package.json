@@ -1,6 +1,6 @@
 {
   "name": "tech-stack-peek",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Chrome extension that shows which platforms, frameworks, libraries and analytics tools a website uses, detected from the page itself.",
   "keywords": [
