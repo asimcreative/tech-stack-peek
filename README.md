@@ -38,7 +38,7 @@ Tech Stack Peek is a Chrome extension (also works in Edge and Brave) for develop
 
 | Category | Technologies |
 | --- | --- |
-| CMS / E-commerce | Shopify (theme name and id, theme base, shop domain, currency), WordPress (version from the generator tag when exposed), WooCommerce, Magento / Adobe Commerce, Wix, Squarespace, Webflow |
+| CMS / E-commerce | Shopify (theme name and id, theme base, shop domain, currency), WordPress (version from the generator tag when exposed), WooCommerce, Drupal (major version), Joomla, Magento / Adobe Commerce, Wix, Squarespace, Webflow |
 | Frameworks | Next.js (version, Pages or App Router, build id), Nuxt, React, Vue.js, Angular (version from `ng-version`), AngularJS 1.x, Inertia.js (page component), Livewire, Laravel (always "likely") |
 | JS libraries | jQuery (version), Alpine.js, Bootstrap (version), Tailwind CSS ("likely" unless the Play CDN or the v4 browser build is used), Stripe.js |
 | Analytics & marketing | Google Tag Manager (container id), Google Analytics (GA4 / Universal Analytics, measurement id), Google Ads (conversion id), Meta Pixel (pixel id), Hotjar (site id), Microsoft Clarity (project id) |
@@ -48,6 +48,7 @@ Tech Stack Peek is a Chrome extension (also works in Edge and Brave) for develop
 
 - **Shopify** is confirmed by `window.Shopify` with shop or theme data, Shopify CDN scripts or stylesheets, or the store's `/cdn/shop/` asset path. A product image hotlinked from `cdn.shopify.com` alone is only "likely".
 - **WordPress** is confirmed by its generator tag, the REST API discovery link or same-origin `/wp-content/` paths. `/wp-content/` on another host is "likely".
+- **Drupal** is confirmed by its generator tag, the `drupal-settings-json` block or its core scripts; a same-site `/sites/default/files/` path alone is "likely". **Joomla** is confirmed by its generator tag or the `joomla-script-options` block.
 - **Magento** is confirmed by `text/x-magento-init` blocks, `data-mage-init` or loaded `mage/` RequireJS modules. A `/static/version…/frontend/` path alone is "likely".
 - **React** is confirmed by React's own properties on DOM nodes (`__reactFiber$…`, `__reactContainer$…`, `_reactRootContainer`) or `data-reactroot`. The devtools hook is not used, because the React DevTools extension creates it on every page.
 - **Vue** is confirmed by `__vue_app__` / `__vue__` on DOM nodes or `data-v-app`. Scoped-style attributes alone are "likely".
@@ -204,7 +205,7 @@ Creates `dist/tech-stack-peek-<version>.zip` containing the contents of `extensi
 
 ## Roadmap
 
-- More detectors: PrestaShop, OpenCart, Drupal, Joomla, Ghost, HubSpot, Klaviyo, TikTok Pixel, Svelte/SvelteKit, Astro, Remix, HTMX.
+- More detectors: PrestaShop, OpenCart, Ghost, HubSpot, Klaviyo, TikTok Pixel, Svelte/SvelteKit, Astro, Remix, HTMX.
 - Optional automatic badge on every page you visit. This would need a host permission, so it would be off by default and only requested when you turn it on.
 - Scan same-origin iframes.
 - Export as JSON and Markdown.

@@ -152,3 +152,28 @@ test('Webflow: lookalike attributes do not count', () => {
   const { byId } = scan('<html data-wf-theme="x"><body data-page-id="1"></body></html>');
   assert.equal(byId.webflow, undefined);
 });
+
+test('Drupal: confirmed from the generator tag, settings block and core scripts', () => {
+  const { byId } = scan(
+    `<head><meta name="Generator" content="Drupal 10 (https://www.drupal.org)"></head>
+    <body><script type="application/json" data-drupal-selector="drupal-settings-json">{"path":{}}</script>
+    <script src="/core/misc/drupal.js?v=10.3.1"></script></body>`
+  );
+  assert.equal(byId.drupal.confidence, 'confirmed');
+  assert.equal(byId.drupal.version, '10');
+  assert.equal(byId.drupal.evidence.length, 3);
+});
+
+test('Drupal: a /sites/.../files/ path alone is only likely, and only on the same site', () => {
+  assert.equal(scan('<body><img src="/sites/default/files/logo.png"></body>').byId.drupal.confidence, 'likely');
+  assert.equal(scan('<body><img src="https://other.example/sites/default/files/logo.png"></body>').byId.drupal, undefined);
+});
+
+test('Joomla: confirmed from the generator tag or the script options block', () => {
+  const generator = scan('<head><meta name="generator" content="Joomla! - Open Source Content Management"></head>').byId.joomla;
+  assert.equal(generator.confidence, 'confirmed');
+  assert.equal(generator.version, undefined);
+  const options = scan('<body><script type="application/json" class="joomla-script-options new">{}</script></body>').byId.joomla;
+  assert.equal(options.confidence, 'confirmed');
+  assert.equal(scan('<head><script src="/media/system/js/core.min.js"></script></head>').byId.joomla.confidence, 'likely');
+});
