@@ -41,7 +41,7 @@ Tech Stack Peek is a Chrome extension (also works in Edge and Brave) for develop
 | CMS / E-commerce | Shopify (theme name and id, theme base, shop domain, currency), WordPress (version from the generator tag when exposed), WooCommerce, Magento / Adobe Commerce, Wix, Squarespace, Webflow |
 | Frameworks | Next.js (version, Pages or App Router, build id), Nuxt, React, Vue.js, Angular (version from `ng-version`), AngularJS 1.x, Inertia.js (page component), Livewire, Laravel (always "likely") |
 | JS libraries | jQuery (version), Alpine.js, Bootstrap (version), Tailwind CSS ("likely" unless the Play CDN or the v4 browser build is used), Stripe.js |
-| Analytics & marketing | Google Tag Manager (container id), Google Analytics (GA4 / Universal Analytics, measurement id), Meta Pixel (pixel id), Hotjar (site id), Microsoft Clarity (project id) |
+| Analytics & marketing | Google Tag Manager (container id), Google Analytics (GA4 / Universal Analytics, measurement id), Google Ads (conversion id), Meta Pixel (pixel id), Hotjar (site id), Microsoft Clarity (project id) |
 | Hosting / CDN hints | Cloudflare (from `/cdn-cgi/` scripts and email-protection links only), Vercel (from `/_vercel/` analytics script paths, "likely") |
 
 ### Confidence rules in short

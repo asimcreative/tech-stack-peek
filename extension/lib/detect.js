@@ -732,7 +732,36 @@
     return h;
   });
 
-  define('google-analytics', 'Google Analytics', 'analytics', function (doc, g, s) {
+  // Ids of a gtag('config', '...') call in an inline script.
+  function inlineConfigs(s, prefixes) {
+    var ids = [];
+    var re = new RegExp('gtag\\(\\s*[\'"]config[\'"]\\s*,\\s*[\'"]((?:' + prefixes + ')-[A-Z0-9-]+)', 'g');
+    var match;
+    while ((match = re.exec(s.inline)) && ids.length < 5) {
+      if (ids.indexOf(match[1]) === -1) ids.push(match[1]);
+    }
+    return ids;
+  }
+
+  define('google-ads', 'Google Ads', 'analytics', function (doc, g, s) {
+    var h = hit();
+    var tags = filter(s.scripts, function (u) {
+      return onHost(u, 'googletagmanager.com') && /\/gtag\/js$/.test(pathOf(u)) && /[?&]id=AW-/.test(u);
+    });
+    var configs = inlineConfigs(s, 'AW');
+    var ids = idsFrom(tags, /[?&]id=(AW-\d+)/);
+    configs.concat(g.adsIds || []).forEach(function (id) {
+      if (ids.indexOf(id) === -1) ids.push(id);
+    });
+    if (tags.length) h.confirm(assetEvidence('gtag.js script with an Ads id', tags));
+    if (configs.length) h.confirm("gtag('config') call for " + configs.join(', '));
+    if (g.adsIds && g.adsIds.length) h.confirm('Google tag registered for ' + g.adsIds.join(', '));
+    if (ids.length) h.detail('Conversion id', ids.join(', '));
+    return h;
+  });
+
+  // Runs after google-ads, whose result it needs.
+  define('google-analytics', 'Google Analytics', 'analytics', function (doc, g, s, ctx) {
     var h = hit();
     var gtagScripts = filter(s.scripts, function (u) {
       return onHost(u, 'googletagmanager.com') && /\/gtag\/js$/.test(pathOf(u)) && /[?&]id=(G|UA)-/.test(u);
@@ -741,6 +770,10 @@
       return onHost(u, 'google-analytics.com') && /\/(analytics|ga)\.js$/.test(pathOf(u));
     });
     var ids = idsFrom(gtagScripts, /[?&]id=((?:G|UA)-[A-Z0-9-]+)/);
+    var configs = inlineConfigs(s, 'G|UA');
+    configs.forEach(function (id) {
+      if (ids.indexOf(id) === -1) ids.push(id);
+    });
     (g.gaIds || []).forEach(function (id) {
       if (ids.indexOf(id) === -1) ids.push(id);
     });
@@ -748,7 +781,12 @@
     if (ua.length) h.confirm(assetEvidence('analytics.js (Universal Analytics, legacy)', ua));
     if (g.gaIds && g.gaIds.length) h.confirm('Google tag registered for ' + g.gaIds.join(', '));
     if (g.universalAnalytics) h.confirm('window.ga tracker API (analytics.js)');
-    if (g.gtag && !h.evidence.length) h.hint('window.gtag() is defined (may be a GTM template stub)');
+    if (configs.length) h.confirm("gtag('config') call for " + configs.join(', '));
+    // The same gtag() function serves Google Ads, so on a page that only loads
+    // an Ads tag it says nothing about Analytics.
+    if (g.gtag && !h.evidence.length && !ctx.found('google-ads')) {
+      h.hint('window.gtag() is defined (may be a GTM template stub)');
+    }
     if (ids.length) h.detail('Measurement id', ids.join(', '));
     return h;
   });

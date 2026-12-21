@@ -250,6 +250,9 @@
     out.gaIds = gtmKeys.filter(function (k) {
       return /^(G|UA)-[A-Z0-9-]+$/.test(k);
     });
+    out.adsIds = gtmKeys.filter(function (k) {
+      return /^AW-\d+$/.test(k);
+    });
     out.dataLayer = safe(function () {
       return Array.isArray(w.dataLayer);
     }, false);

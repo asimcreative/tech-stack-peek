@@ -8,6 +8,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 - Tailwind CSS is confirmed when the page loads the Tailwind CSS 4 browser build (`@tailwindcss/browser` from jsDelivr, unpkg or the same path self-hosted), which replaced the `cdn.tailwindcss.com` Play CDN in version 4. A pinned version such as `@tailwindcss/browser@4.1.11` is shown.
 
+### Fixed
+
+- A page with only a Google Ads tag (`gtag/js?id=AW-...`) was listed as "likely" Google Analytics, because both use `window.gtag()`. It is now reported as Google Ads with its conversion id. An Analytics id that is only set with `gtag('config', 'G-...')` in an inline script is now found too.
+
 ## [1.0.0] - 2026-12-16
 
 ### Added
