@@ -42,6 +42,27 @@ test('Google Analytics: a bare gtag() stub is likely only; Ads-only gtag is not 
   );
 });
 
+test('Google Ads: an Ads-only tag is Google Ads and not Google Analytics', () => {
+  const { byId } = scan(
+    `<head><script async src="https://www.googletagmanager.com/gtag/js?id=AW-123456789"></script>
+    <script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', 'AW-123456789');</script></head>`,
+    { setup: "window.gtag = function () {}; window.google_tag_manager = { 'AW-123456789': {} };" }
+  );
+  assert.equal(byId['google-ads'].confidence, 'confirmed');
+  assert.equal(details(byId['google-ads'])['Conversion id'], 'AW-123456789');
+  assert.equal(byId['google-analytics'], undefined);
+});
+
+test('Google Ads and Google Analytics sharing one tag are both reported', () => {
+  const { byId } = scan(
+    `<head><script async src="https://www.googletagmanager.com/gtag/js?id=AW-123456789"></script>
+    <script>gtag('config', 'AW-123456789'); gtag("config", "G-TEST12345");</script></head>`,
+    { setup: 'window.gtag = function () {};' }
+  );
+  assert.equal(details(byId['google-ads'])['Conversion id'], 'AW-123456789');
+  assert.equal(details(byId['google-analytics'])['Measurement id'], 'G-TEST12345');
+});
+
 test('Meta Pixel: fbevents.js, fbq and pixel id', () => {
   const { byId } = scan(
     `<head><script async src="https://connect.facebook.net/en_US/fbevents.js"></script>
