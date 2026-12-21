@@ -326,6 +326,38 @@
     return h;
   });
 
+  define('drupal', 'Drupal', 'cms', function (doc, g, s) {
+    var h = hit();
+    // Drupal's generator tag names the major version only: "Drupal 10 (https://www.drupal.org)".
+    var gen = generatorMatching(s, /^Drupal\s*(\d+)?/i);
+    if (gen) {
+      h.confirm('meta generator: "' + shorten(gen.content, 60) + '"');
+      h.setVersion(gen.match[1]);
+    }
+    if (doc.querySelector('script[data-drupal-selector="drupal-settings-json"]')) h.confirm('drupal-settings-json script block');
+    var core = filter(s.scripts, function (u) {
+      return /\/core\/misc\/drupal(\.init|SettingsLoader)?\.js$/.test(pathOf(u));
+    });
+    if (core.length) h.confirm(assetEvidence('Drupal core script', core));
+    var files = filter(s.scripts.concat(s.styles, s.media), function (u) {
+      return isSameOrigin(u, s) && /\/sites\/(default|[^/]+\.[^/]+)\/files\//.test(pathOf(u));
+    });
+    if (files.length) h.hint(assetEvidence('Drupal public files path (/sites/.../files/)', files));
+    return h;
+  });
+
+  define('joomla', 'Joomla', 'cms', function (doc, g, s) {
+    var h = hit();
+    var gen = generatorMatching(s, /^Joomla!/i);
+    if (gen) h.confirm('meta generator: "' + shorten(gen.content, 60) + '"');
+    if (doc.querySelector('script.joomla-script-options')) h.confirm('joomla-script-options script block');
+    var assets = filter(s.scripts.concat(s.styles), function (u) {
+      return isSameOrigin(u, s) && /\/media\/(system\/js|vendor\/joomla-custom-elements|com_[a-z]+\/js)\//.test(pathOf(u));
+    });
+    if (assets.length) h.hint(assetEvidence('Joomla media path', assets));
+    return h;
+  });
+
   define('magento', 'Magento / Adobe Commerce', 'cms', function (doc, g, s) {
     var h = hit();
     var M = g.magento;

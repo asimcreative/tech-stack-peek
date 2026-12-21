@@ -20,6 +20,8 @@
     ['woocommerce', 'WOO'],
     ['magento', 'MAG'],
     ['wordpress', 'WP'],
+    ['drupal', 'DRPL'],
+    ['joomla', 'JOOM'],
     ['wix', 'WIX'],
     ['squarespace', 'SQSP'],
     ['webflow', 'WF'],

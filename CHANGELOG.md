@@ -7,6 +7,7 @@ All notable changes to this project are documented here. The format follows [Kee
 ### Added
 
 - Tailwind CSS is confirmed when the page loads the Tailwind CSS 4 browser build (`@tailwindcss/browser` from jsDelivr, unpkg or the same path self-hosted), which replaced the `cdn.tailwindcss.com` Play CDN in version 4. A pinned version such as `@tailwindcss/browser@4.1.11` is shown.
+- Drupal and Joomla detection. Drupal is confirmed by its generator tag (which also gives the major version), the `drupal-settings-json` block or its core scripts; Joomla by its generator tag or the `joomla-script-options` block. Both get a toolbar badge.
 
 ### Fixed
 
